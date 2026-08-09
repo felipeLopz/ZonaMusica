@@ -1,0 +1,1409 @@
+@import "tailwindcss";
+
+/*
+  Puente Tailwind ↔ tokens de tema.
+  Los componentes usan utilidades (bg-bg, text-ink, border-line…) que
+  resuelven a las custom properties del tema activo. Nunca hex en JSX.
+*/
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-art: var(--art);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-red: var(--red);
+  --color-red-solid: var(--red-solid);
+  --color-red-dark: var(--red-dark);
+  --color-red-ink: var(--red-ink);
+  --color-inv: var(--inv);
+  --color-inv-ink: var(--inv-ink);
+  --color-red-inv: var(--red-inv);
+  --color-ok: var(--ok);
+
+  --font-display: var(--font-alfa);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-space);
+}
+
+/* ============ TOKENS ============ */
+
+/* Lado A — claro, cálido. También es el fallback si no hay data-theme. */
+:root,
+[data-theme="a"] {
+  color-scheme: light;
+  --bg: #f3eadc;
+  --surface: #fbf6ee;
+  --art: #e4d4bc;
+  --ink: #2a211a;
+  --muted: #756653;
+  /* --line es para divisores decorativos; --muted es para bordes que identifican un control. */
+  --line: #dfd2bc;
+  --line-strong: #2a211a;
+  --red: #b23a2e;
+  --red-solid: #b23a2e;
+  /* Hover de los botones primarios. Más oscuro que --red-solid, así el
+     blanco de --red-ink gana contraste en vez de perderlo al pasar el mouse. */
+  --red-dark: #8b2c22;
+  --red-ink: #ffffff;
+  --inv: #2a211a;
+  --inv-ink: #f3eadc;
+  /* Rojo para texto DENTRO de bloques invertidos. El --red normal sobre
+     --inv da 2.66:1 y no llega a AA: acá el fondo es oscuro, así que el
+     rojo tiene que ser claro (es el rojo del otro tema). */
+  --red-inv: #f26670;
+  /* Único color fuera de la paleta roja: el punto de "disponible" de la
+     ficha. Verde apagado para no competir con el rojo de la marca. */
+  --ok: #3d7048;
+  --ring: #dfd2bc;
+  --disc: #fbf6ee;
+  --groove: #d8cbb4;
+  --disc-edge: #cdbea3;
+  --grain: 0.04;
+}
+
+/* Lado B — oscuro, nocturno */
+[data-theme="b"] {
+  color-scheme: dark;
+  --bg: #0d0e10;
+  --surface: #16181b;
+  --art: #1b1e23;
+  --ink: #f5f5f7;
+  --muted: #8a8d94;
+  --line: #24262b;
+  --line-strong: #3a3d45;
+  --red: #eb4d59;
+  /* Más oscuro que --red: blanco sobre #E63946 no llega a AA */
+  --red-solid: #ce2436;
+  --red-dark: #a01a29;
+  --red-ink: #ffffff;
+  --inv: #f5f5f7;
+  --inv-ink: #0d0e10;
+  /* Acá el bloque invertido es claro, así que el rojo va oscuro */
+  --red-inv: #b23a2e;
+  --ok: #5cbd77;
+  --ring: #24262b;
+  --disc: #0a0b0d;
+  --groove: #2e3138;
+  --disc-edge: #3a3d45;
+  --grain: 0.055;
+}
+
+/* ============ BASE ============ */
+
+/*
+  Alto real de la barra del comparador, publicado por BarraComparar. Los
+  demás elementos fijos del borde inferior (barra de precio de la ficha,
+  botón de filtros del catálogo) se corren con esta variable en vez de
+  encimarse. Vale 0px mientras no hay selección, y sin JS nunca cambia.
+*/
+:root {
+  --barra-comparar-h: 0px;
+
+  /*
+    Piloto encendido del botón "Ver comparación". Va fuera de los dos temas
+    a propósito: es una luz física, como el piloto de un amplificador, y no
+    cambia de color según la luz de la sala.
+  */
+  --led: #ff7a82;
+
+  /* ---- movimiento ----
+
+     Duraciones y curvas del sistema de movimiento, en un solo lugar. Los
+     componentes las consumen por nombre: si un número aparece suelto en un
+     componente, es un error, no una excepción.
+
+     El JS que anima (el vuelo a la consulta, el imán del cursor) lee estas
+     mismas variables con getComputedStyle en vez de repetir los valores.
+  */
+
+  /* Vuelo del clon hasta el ícono de la consulta */
+  --mov-vuelo: 650ms;
+  --mov-vuelo-ease: cubic-bezier(0.35, 0.05, 0.25, 1);
+  /* Rebote del contador cuando el clon aterriza */
+  --mov-rebote: 420ms;
+  --mov-rebote-ease: cubic-bezier(0.3, 1.6, 0.4, 1);
+
+  /* Entrada de modales, paneles y avisos (escala suave) */
+  --mov-escala: 550ms;
+  --mov-escala-ease: cubic-bezier(0.25, 1.2, 0.4, 1);
+
+  /* Subrayado de los títulos de sección */
+  --mov-subrayado: 550ms;
+  --mov-subrayado-ease: cubic-bezier(0.7, 0, 0.2, 1);
+
+  /* Borde que se dibuja en las tarjetas. Más rápido y más fino que el cable
+     de los botones (620ms / 2px), que es la firma y no se toca. */
+  --mov-borde-tarjeta: 480ms;
+  --mov-borde-tarjeta-grosor: 1.5;
+
+  /* Onda al hacer clic en los botones primarios */
+  --mov-onda: 600ms;
+
+  /* Palabra rotativa del hero: cuánto dura cada palabra en pantalla */
+  --mov-palabra: 4200ms;
+
+  /* Confirmación de envío: primero el círculo, después el tilde */
+  --mov-circulo: 550ms;
+  --mov-tilde: 350ms;
+
+  /* Hoja mobile de los paneles que suben desde abajo */
+  --mov-hoja: 300ms;
+  --mov-hoja-ease: cubic-bezier(0.22, 0.6, 0.3, 1);
+
+  /* Fundido del velo de fondo de cualquier capa modal */
+  --mov-velo: 220ms;
+
+  /* Imán del cursor: desplazamiento máximo de un CTA hacia el puntero */
+  --mov-iman-max: 8px;
+
+  /* Entrada de cada página al navegar (app/template.tsx) */
+  --mov-pagina: 260ms;
+
+  /* Alto del campo de dirección al aparecer y desaparecer en /consulta */
+  --mov-campo: 320ms;
+
+  /* La barra de búsqueda del header estirándose sobre el hueco vacío */
+  --mov-buscador: 280ms;
+  --mov-buscador-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html {
+  background-color: var(--bg);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  /*
+    Deja el lugar de la franja de demo, que es `fixed` y por lo tanto no ocupa
+    espacio en el flujo. El valor lo publica el layout según ES_DEMO: vale 0px
+    cuando la franja no se renderiza, así que sacarla no deja ningún hueco.
+  */
+  padding-top: var(--franja-demo-h, 0px);
+}
+
+/* ============ FRANJA DE DEMO ============ */
+
+/*
+  Aclara que el sitio no es el oficial de Zona Música. Ver
+  components/layout/FranjaDemo.tsx y la constante ES_DEMO en lib/config.ts.
+
+  z-85: por encima de TODO, incluido el clon del vuelo (81) y el grano (80).
+  Es lo único del sitio que no puede quedar tapado por nada — si se abre el
+  modal de vista rápida o un panel, la aclaración tiene que seguir visible,
+  porque es justamente cuando alguien está mirando el sitio en serio.
+
+  El alto sale de la misma variable que usa el offset del header: un solo
+  número para las dos cosas, así no pueden desincronizarse.
+*/
+.franja-demo {
+  height: var(--franja-demo-h, 0px);
+}
+
+::selection {
+  background-color: var(--red);
+  color: var(--red-ink);
+}
+
+/* Foco de teclado: siempre rojo, en ambos temas */
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 2px;
+  /* transition-colors de Tailwind v4 incluye outline-color: sin esto, el
+     foco funde 150ms desde el color del texto antes de llegar al rojo.
+     El indicador tiene que tomar el color de marca en el primer frame. */
+  transition-property: color, background-color, border-color, fill, stroke;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/*
+  Transición de tema: la clase .theme-anim se agrega al <html> solo durante
+  los 380ms del cambio, así los hovers conservan sus propias duraciones
+  (150–200ms) el resto del tiempo. Solo se animan colores, nunca layout.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-anim,
+  html.theme-anim *,
+  html.theme-anim *::before,
+  html.theme-anim *::after {
+    transition:
+      background-color 380ms ease,
+      border-color 380ms ease,
+      color 380ms ease,
+      fill 380ms ease,
+      stroke 380ms ease,
+      outline-color 380ms ease !important;
+  }
+}
+
+/* ============ TIPOGRAFÍA ============ */
+
+.type-h1 {
+  font-family: var(--font-display), serif;
+  font-weight: 400;
+  font-size: clamp(38px, 6vw, 56px);
+  line-height: 0.98;
+  letter-spacing: -0.018em;
+}
+
+.type-h2 {
+  font-family: var(--font-display), serif;
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.type-h3 {
+  font-family: var(--font-display), serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+/* Datos: mono, mayúsculas, tracking ancho. Precios, eyebrows, etiquetas. */
+.type-data {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* ============ GRANO ============ */
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ============ BOTONES ============ */
+
+/*
+  Sistema de botones del sitio. Todo lo que sea una acción pasa por
+  components/ui/Button.tsx; acá vive su apariencia.
+
+  La firma común es "el cable": rectángulo sin esquinas redondeadas sobre el
+  que se dibuja un trazo al pasar el mouse, como un cable recorriendo el
+  perímetro. Entre variantes cambia el peso, no la idea.
+
+  EL TRUCO DEL PERÍMETRO: el largo del borde depende del ancho del botón, que
+  depende del texto. En vez de medirlo en JS por cada botón (y volver a
+  medirlo al cambiar el texto, la fuente o el viewport), los <rect> llevan
+  pathLength="100": eso normaliza el recorrido a 100 unidades sin importar
+  cuánto mida. Con dasharray y dashoffset en 100 el trazo arranca invisible y
+  al pasar a 0 recorre el borde completo, igual en un botón de 90px que en
+  uno de 300px.
+
+  POR QUÉ EL SVG NO LLEVA viewBox NI preserveAspectRatio: el primer intento
+  fue viewBox="0 0 100 100" + preserveAspectRatio="none" + los rect en
+  vector-effect: non-scaling-stroke. Rasterizando el svg y contando píxeles
+  sobre el borde se ve que NO funciona en botones anchos: a 300px de ancho el
+  trazo cubría 58% del perímetro con dashoffset 0, y ya venía 41% dibujado
+  con dashoffset 100. El motivo es que non-scaling-stroke hace que el patrón
+  de guiones se calcule sobre el recorrido YA transformado (en píxeles),
+  mientras pathLength normaliza contra el recorrido sin transformar: con un
+  estirado despareja los dos números dejan de coincidir. En botones chicos no
+  se notaba porque el guion sobraba.
+
+  Sin viewBox, las unidades de usuario del svg son píxeles y los rect van en
+  width/height 100%: no hay transformación, el grosor sale parejo sin
+  vector-effect y pathLength normaliza sobre el perímetro real. Medido:
+  0% dibujado con dashoffset 100 y 100% con dashoffset 0, de 90px a 640px.
+*/
+
+.btn-zm {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn-zm--sm {
+  font-size: 10px;
+  padding: 10px 18px;
+}
+.btn-zm--md {
+  font-size: 11px;
+  padding: 15px 28px;
+}
+.btn-zm--lg {
+  font-size: 12px;
+  padding: 18px 34px;
+}
+
+/* Área táctil de 44px donde se toca con el dedo. Sube el alto, no la
+   tipografía: un sm sigue leyéndose como un sm. */
+@media (max-width: 1023px) {
+  .btn-zm {
+    min-height: 44px;
+  }
+}
+
+/* ---- el cable ---- */
+
+.btn-zm__cable {
+  position: absolute;
+  /* 1px de inset para que el trazo de 2px, centrado en el borde del svg,
+     entre completo dentro del botón en vez de sobresalir medio píxel. */
+  top: 1px;
+  left: 1px;
+  /* Ancho y alto explícitos, no `inset`: un svg sin viewBox es un elemento
+     reemplazado y conserva su tamaño intrínseco de 300×150 si no se lo
+     dimensiona. Con inset solo, el rect se pintaba a 300×150 en todos los
+     botones. */
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.btn-zm__cable rect {
+  fill: none;
+  stroke-width: 2;
+}
+
+.btn-zm__trazo {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 620ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-zm:not(:disabled):hover .btn-zm__trazo {
+  stroke-dashoffset: 0;
+}
+
+/* El contenido va por encima del cable */
+.btn-zm__contenido,
+.btn-zm__icono {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---- la onda del clic ---- */
+
+/*
+  Círculo que se expande desde el punto exacto donde se tocó. El nodo lo crea
+  Button.tsx en pointerdown con su posición y su radio ya calculados; acá va
+  solo cómo se ve y cómo crece.
+
+  El overflow hidden va en las variantes con caja, no en .btn-zm: la terciaria
+  no lleva onda y su cuerda vibra saliéndose del alto del texto, así que
+  recortarla la rompería.
+*/
+.btn-zm--primaria,
+.btn-zm--secundaria {
+  overflow: hidden;
+}
+
+.btn-zm__onda {
+  position: absolute;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  transform: scale(0);
+  animation: btn-onda var(--mov-onda) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Sobre la secundaria el fondo es el del sitio, no el rojo sólido: ahí una
+   onda blanca no se ve. Va con el rojo de la marca, apenas presente. */
+.btn-zm--secundaria .btn-zm__onda {
+  background-color: color-mix(in srgb, var(--red) 22%, transparent);
+}
+
+@keyframes btn-onda {
+  from {
+    transform: scale(0);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---- primaria ---- */
+
+.btn-zm--primaria {
+  background-color: var(--red-solid);
+  color: var(--red-ink);
+  transition: background-color 200ms ease;
+}
+.btn-zm--primaria:not(:disabled):hover {
+  background-color: var(--red-dark);
+}
+.btn-zm--primaria .btn-zm__base {
+  stroke: rgba(255, 255, 255, 0.3);
+}
+.btn-zm--primaria .btn-zm__trazo {
+  stroke: #fff;
+}
+
+/* ---- secundaria ---- */
+
+.btn-zm--secundaria {
+  background-color: transparent;
+  color: var(--ink);
+  transition: color 200ms ease;
+}
+.btn-zm--secundaria:not(:disabled):hover {
+  color: var(--red);
+}
+/*
+  El trazo base va en --muted y no en --line: es lo único que delimita el
+  control, así que tiene que llegar a 3:1 contra el fondo (WCAG 1.4.11).
+  --line queda en 1.24:1 en Lado A y 1.42:1 en Lado B — invisible. Mismo
+  criterio que ya aplicamos en los controles del comparador.
+*/
+.btn-zm--secundaria .btn-zm__base {
+  stroke: var(--muted);
+}
+.btn-zm--secundaria .btn-zm__trazo {
+  stroke: var(--red);
+}
+
+/* ---- terciaria ---- */
+
+/*
+  Sin caja: solo texto y una cuerda de 2px abajo que vibra al pulsarla. No
+  lleva el cable a propósito — sería demasiado peso para una acción terciaria.
+*/
+.btn-zm--terciaria {
+  padding-left: 0;
+  padding-right: 0;
+  color: var(--ink);
+  transition: color 200ms ease;
+}
+.btn-zm--terciaria:not(:disabled):hover {
+  color: var(--red);
+}
+
+.btn-zm__cuerda {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-color: var(--red);
+  pointer-events: none;
+}
+
+.btn-zm--terciaria:not(:disabled):hover .btn-zm__cuerda {
+  animation: cuerda-pulsada 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes cuerda-pulsada {
+  0% {
+    transform: scaleY(1);
+  }
+  25% {
+    transform: scaleY(3.2);
+  }
+  50% {
+    transform: scaleY(0.5);
+  }
+  75% {
+    transform: scaleY(2);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* ---- deshabilitada ---- */
+
+.btn-zm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---- foco ---- */
+
+.btn-zm:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 0;
+  /*
+    Sin transición, a propósito. Tailwind v4 mete outline-color dentro de
+    transition-colors: sin esto el indicador tarda 200ms en tomar el rojo y
+    quien navega por teclado lo necesita en el primer frame. Ya nos pasó en
+    este proyecto (ver la regla global de :focus-visible más arriba).
+  */
+  transition: none;
+}
+
+/* ---- LED del comparador ---- */
+
+/*
+  ⚠️ Tratamiento propio, un solo uso: el botón "Ver comparación" de la barra
+  del comparador. Es el único botón del sitio donde el estado apagado
+  comunica información (faltan productos para poder comparar), y por eso se
+  sale del sistema. No replicar en ningún otro botón.
+*/
+.btn-zm__led {
+  position: relative;
+  display: block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.btn-zm__led--off {
+  background-color: var(--muted);
+  opacity: 0.45;
+}
+.btn-zm__led--on {
+  background-color: var(--led);
+  box-shadow: 0 0 8px var(--red);
+}
+
+/* ---- movimiento reducido ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* El trazo aparece entero, sin recorrer el borde. El cambio de color se
+     mantiene: es lo que indica que el botón está en hover. */
+  .btn-zm__trazo {
+    transition: none;
+  }
+  .btn-zm--terciaria:not(:disabled):hover .btn-zm__cuerda {
+    animation: none;
+  }
+  /* La onda ni siquiera se crea (Button.tsx lo corta antes), pero por si
+     quedara alguna de un cambio de preferencia en caliente. */
+  .btn-zm__onda {
+    display: none;
+  }
+}
+
+/* ============ TILDE DE CONSULTA ENVIADA ============ */
+
+/*
+  Se dibuja el círculo y recién después el tilde: el retraso del segundo es
+  exactamente la duración del primero, así se lee como un solo gesto en dos
+  tiempos y no como dos cosas que arrancan juntas.
+*/
+.tilde-enviado {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tilde-enviado__circulo {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: tilde-dibujar var(--mov-circulo) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.tilde-enviado__trazo {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: tilde-dibujar var(--mov-tilde) cubic-bezier(0.4, 0, 0.2, 1) var(--mov-circulo)
+    forwards;
+}
+
+@keyframes tilde-dibujar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Aparece dibujado, sin trazarse. El tilde tiene que estar igual: es la
+     confirmación de que la consulta se envió. */
+  .tilde-enviado__circulo,
+  .tilde-enviado__trazo {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ============ ESQUELETO DE CARGA ============ */
+
+/*
+  Bloques con un brillo que los recorre mientras carga la ruta.
+
+  La forma del esqueleto copia la del contenido real (misma grilla, mismo
+  1:1 en la foto, mismas alturas de texto). Un esqueleto que no coincide es
+  peor que no tener nada: el salto al llegar el contenido se nota más.
+
+  El brillo se mueve con transform sobre un pseudo-elemento, no animando
+  background-position: así no repinta el gradiente en cada frame.
+*/
+.esqueleto {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--art);
+}
+
+.esqueleto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ink) 7%, transparent) 50%,
+    transparent 100%
+  );
+  animation: esqueleto-brillo 1400ms ease-in-out infinite;
+}
+
+@keyframes esqueleto-brillo {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* El bloque queda, el brillo no: la forma ya comunica "esto está
+     cargando", el movimiento era solo el refuerzo. */
+  .esqueleto::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ============ PUNTOS DE SECCIÓN ============ */
+
+.punto-seccion {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--muted);
+  transition:
+    transform 260ms var(--mov-escala-ease),
+    background-color 200ms ease;
+}
+
+.punto-seccion--activo {
+  background-color: var(--red);
+  transform: scale(1.5);
+}
+
+/* El hover da la misma pista sin ser el activo. */
+.group:hover .punto-seccion {
+  background-color: var(--red);
+}
+
+/* El foco de teclado tiene que verse: el punto es chico y el anillo del
+   navegador sobre un span de 7px casi no se nota. */
+.group:focus-visible .punto-seccion {
+  background-color: var(--red);
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* El activo se sigue distinguiendo por color y tamaño, solo que sin
+     transición: la información no depende del movimiento. */
+  .punto-seccion {
+    transition: none;
+  }
+}
+
+/* ============ PALABRA ROTATIVA DEL HERO ============ */
+
+/*
+  La palabra sube y se va, y la siguiente entra desde abajo. El ancho lo
+  define la palabra visible, así que el resto del titular no se mueve de
+  golpe: la transición de ancho acompaña el cambio.
+
+  El contenedor recorta en vertical para que la palabra saliente y la
+  entrante no se vean fuera de la línea del titular.
+*/
+.palabra-rotativa {
+  position: relative;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+.palabra-rotativa__vista {
+  display: inline-block;
+  overflow: hidden;
+  /* Aire para que las colas (g, j) no queden cortadas por el overflow. */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  color: var(--red);
+}
+
+.palabra-rotativa__palabra {
+  display: inline-block;
+  animation: palabra-entra 420ms var(--mov-hoja-ease) both;
+}
+
+@keyframes palabra-entra {
+  from {
+    opacity: 0;
+    transform: translateY(0.9em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No rota (lo corta el componente) y tampoco entra animada. */
+  .palabra-rotativa__palabra {
+    animation: none;
+  }
+}
+
+/* ============ SUBRAYADO DE LOS TÍTULOS ============ */
+
+/*
+  Se dibuja de izquierda a derecha cuando el título entra en pantalla. El
+  origen a la izquierda es lo que hace que se lea como que se escribe y no
+  como que se estira desde el centro.
+*/
+.subrayado-titulo {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--mov-subrayado) var(--mov-subrayado-ease);
+}
+
+.subrayado-titulo[data-entro] {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sin dibujarse, pero el subrayado tiene que estar: es parte del título,
+     no un adorno de la animación. */
+  .subrayado-titulo {
+    transition: none;
+    transform: scaleX(1);
+  }
+}
+
+/* ============ BORDE DE LAS TARJETAS ============ */
+
+/*
+  Mismo gesto que el cable de los botones —el trazo que recorre el
+  perímetro— pero en versión secundaria, para que se lea como de la misma
+  familia sin competir con la firma.
+
+  Los botones usan 2px y 620ms; las tarjetas, 1.5px y 480ms. La tarjeta es
+  mucho más grande, así que a igual grosor el trazo pesaría más que el del
+  botón; y al ser trece en una grilla, si tardara lo mismo el catálogo
+  entero parecería estar dibujándose.
+
+  El pathLength="100" del <rect> es el mismo truco explicado arriba: el
+  perímetro de una tarjeta cambia con el ancho de la columna, y normalizarlo
+  a 100 evita medirlo en JS.
+*/
+/*
+  z-30 y no z-auto: la tarjeta pinta encima suyo la foto (fondo --art) y el
+  pie de acciones (z-20), así que un trazo en el orden natural del DOM
+  quedaría tapado. pointer-events: none lo mantiene fuera del camino del
+  stretched link y de los dos botones del pie.
+
+  El inset de 1px es el mismo ajuste que el cable del botón: el trazo se
+  dibuja centrado en el borde del svg, así que sin correrlo la mitad de esos
+  1,5px quedaría afuera de la tarjeta.
+*/
+.tarjeta-borde {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  z-index: 30;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tarjeta-borde rect {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: var(--mov-borde-tarjeta-grosor);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset var(--mov-borde-tarjeta) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.group:hover .tarjeta-borde rect,
+.group:focus-within .tarjeta-borde rect {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-borde rect {
+    transition: none;
+  }
+}
+
+/* ============ PLACEHOLDER DE FOTO ============ */
+
+/*
+  ⚠️ Para los productos que todavía no tienen foto (ver tieneFotoReal en
+  lib/producto.ts), la tarjeta muestra el ícono de su categoría en vez de una
+  imagen. Va chico y muy atenuado a propósito: tiene que leerse como "acá va
+  una foto", no como el contenido. Con íconos grandes y repetidos la grilla
+  se leía vacía.
+
+  Solo se aplica en ProductCard.tsx, y solo cuando ese producto no tiene
+  foto real — ProductCard elige entre este ícono y next/image según
+  tieneFotoReal(). Cuando el último producto tenga su foto real: borrar esta
+  clase y la rama sin foto de ProductCard.tsx.
+
+  El ancho va en % del contenedor —que es cuadrado y mide lo que la tarjeta—
+  para que se mantenga la proporción en las tres anchuras de grilla.
+*/
+.foto-pendiente {
+  width: 34%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  opacity: 0.28;
+}
+
+/* ============ FOTO REAL SOBRE LADO B ============ */
+
+/*
+  ⚠️ PROVISORIO, atado a las fotos de referencia (ver el comentario grande
+  en lib/data/productos.ts): son capturas de fabricante con fondo blanco, y
+  en Lado B (oscuro) ese blanco se ve como un cuadrado brillante que pelea
+  con el resto de la grilla — --art ahí es casi negro (#1b1e23).
+
+  Es un degradé puramente CSS sobre el borde de la foto, para no tener que
+  reprocesar cada imagen a mano. Cuando lleguen las fotos reales del
+  comercio (que van a tener su propio fondo, no necesariamente blanco):
+  borrar este bloque y sacar la clase "foto-real" de donde se use.
+
+  Solo corre en Lado B: en Lado A el fondo del sitio ya es claro, así que el
+  blanco de la foto no genera el mismo contraste violento.
+*/
+[data-theme="b"] .foto-real::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle farthest-corner at center, transparent 40%, var(--art) 95%);
+}
+
+/* ============ HEADER DE CELDAS ============ */
+
+/*
+  Las celdas que son acciones (navegación, buscar, hamburguesa) pintan la
+  celda entera al pasar el mouse, no solo el texto. Es lo que hace que el
+  header se lea como una grilla y no como una fila de enlaces sueltos.
+*/
+/*
+  Sin `color` propio: las celdas traen el suyo por utilidad (text-muted las
+  inactivas, text-ink la activa). Un `color: inherit` acá se las comía a
+  todas —esto es CSS sin capa y le gana a las utilidades de Tailwind
+  pase lo que pase con el orden— y las inactivas terminaban en --ink, con lo
+  que la celda activa dejaba de distinguirse salvo por la línea roja.
+*/
+.celda-accion {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.celda-accion:hover {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+/*
+  La barra de búsqueda que se expande EN LÍNEA, dentro de la misma fila de
+  celdas. Crece desde la lupa hacia la izquierda, comiéndose el hueco vacío
+  que queda entre la última celda de navegación y el vinilo.
+
+  Se anima flex-grow y no width: width entre "auto" y un valor calculado no
+  interpola —da saltos— mientras que flex-grow es un número y el navegador lo
+  interpola parejo. El hueco y la celda animan a la vez en sentidos opuestos
+  (1→0 y 0→1), así que la suma no cambia y ninguna otra celda se mueve.
+*/
+.hueco-buscar {
+  flex: 1 1 0;
+  transition: flex-grow var(--mov-buscador) var(--mov-buscador-ease);
+}
+
+.hueco-buscar[data-colapsado] {
+  flex-grow: 0;
+}
+
+.celda-buscar {
+  flex: 0 0 auto;
+  min-width: 0;
+  transition: flex-grow var(--mov-buscador) var(--mov-buscador-ease);
+}
+
+.celda-buscar[data-abierto] {
+  flex-grow: 1;
+}
+
+/*
+  Debajo de lg no hay celdas de navegación, así que no hay hueco del que
+  comer: el flex-grow no tendría de dónde crecer. Ahí la celda pasa a cubrir
+  la fila entera, que es lo mismo que hace cualquier buscador en mobile.
+
+  Va con opacidad y no con un recorte: clip-path recortaría también el
+  desplegable de sugerencias, que cuelga por fuera de la celda.
+*/
+@media (max-width: 1023px) {
+  .celda-buscar[data-abierto] {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    animation: celda-buscar-entra var(--mov-buscador) var(--mov-buscador-ease);
+  }
+}
+
+@keyframes celda-buscar-entra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hueco-buscar,
+  .celda-buscar {
+    transition: none;
+  }
+  .celda-buscar[data-abierto] {
+    animation: none;
+  }
+}
+
+/* ============ CAMPO PLEGABLE ============ */
+
+/*
+  El campo de dirección de /consulta, que aparece al elegir envío.
+
+  grid-template-rows de 0fr a 1fr anima hasta el alto real del contenido sin
+  medirlo en JS ni clavar un max-height inventado —siempre queda corto con
+  un mensaje de error abajo, o deja un salto al final del cierre.
+
+  Es de las poquísimas cosas del sitio que animan algo que no es transform ni
+  opacity. Está justificado: es un solo elemento, no está en una lista, y el
+  alto ES la información (el formulario crece). Con transform no se puede
+  hacer que el resto del formulario se corra.
+*/
+.campo-plegable {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--mov-campo) var(--mov-hoja-ease),
+    opacity var(--mov-campo) ease;
+}
+
+.campo-plegable[data-abierto] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* El hijo directo recorta mientras se abre. El padding-top vive acá y no en
+   el contenedor para que también se pliegue. */
+.campo-plegable__interior {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.campo-plegable[data-abierto] .campo-plegable__interior {
+  /* Solo cuando está abierto: si no, el espacio quedaría reservado igual. */
+  padding-top: 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Aparece y desaparece sin animar, pero aparece: el campo es obligatorio
+     con envío, no puede quedar escondido. */
+  .campo-plegable {
+    transition: none;
+  }
+}
+
+/* ============ TRANSICIÓN ENTRE PÁGINAS ============ */
+
+/*
+  La envoltura de app/template.tsx, que se vuelve a montar en cada
+  navegación.
+
+  ⚠️ SOLO OPACIDAD, SIN transform. No es una preferencia estética: este
+  contenedor envuelve TODA la página, y cualquier transform distinto de `none`
+  lo convierte en el bloque contenedor de sus descendientes `position: fixed`.
+  Los fijos que viven dentro del contenido —el botón de filtros y su hoja en
+  el catálogo, la barra de precio de la ficha en mobile, los puntos de sección
+  de la home— dejaban de posicionarse contra el viewport y pasaban a hacerlo
+  contra la página entera. Medido: el botón de filtros terminaba en top 2958
+  con un viewport de 888px, y los puntos de sección dejaban de estar centrados.
+
+  Y no era un parpadeo de 260ms: con `animation-fill-mode: both`, al terminar
+  la animación el transform queda resuelto en `matrix(1,0,0,1,0,0)` —la
+  identidad, que NO es `none`—, así que el bloque contenedor quedaba puesto
+  para siempre.
+
+  Los 8px de subida que pedía el brief salieron por eso; queda anotado en
+  NOTAS.md con la objeción. Para recuperarlos habría que sacar los elementos
+  fijos de adentro de `children` y subirlos al layout, donde ya viven el FAB
+  y la barra del comparador.
+
+  Sin will-change: es una animación de 260ms que corre una vez por navegación,
+  y dejar una capa de composición permanente en el contenedor de toda la
+  página cuesta más de lo que ahorra.
+*/
+.transicion-pagina {
+  animation: transicion-pagina var(--mov-pagina) ease-out both;
+}
+
+/*
+  El template de la raíz envuelve TODOS los slots del layout, no solo la
+  página: el slot @modal recibe su propia copia. Medido en el navegador —con
+  la vista rápida abierta hay dos .transicion-pagina, y la segunda contiene
+  el diálogo.
+
+  Sin esto, el modal entraba con su escala suave Y con el fundido de la
+  transición de página encima, dos animaciones peleando por el mismo nodo.
+
+  El slot de la página sí sobrevive: al abrir el modal, la ruta de `children`
+  no cambia, así que su template no se vuelve a montar y el catálogo de abajo
+  no se re-anima (verificado marcando el nodo antes de abrir).
+*/
+.transicion-pagina:has([role="dialog"]) {
+  animation: none;
+}
+
+@keyframes transicion-pagina {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transicion-pagina {
+    animation: none;
+  }
+}
+
+/* ============ VUELO A LA CONSULTA ============ */
+
+/*
+  El clon que vuela del botón "Agregar" al ícono del header. Lo crea y lo
+  borra lib/ui/vueloConsulta.ts; acá va solo su apariencia.
+
+  z-81: por encima de todo, incluido el grano. Es lo único del sitio que
+  vuela sobre la interfaz, y tiene que verse aunque salga desde adentro de un
+  modal (78) o de un panel (75).
+*/
+.vuelo-clon {
+  position: fixed;
+  z-index: 81;
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--red-solid);
+  color: var(--red-ink);
+  pointer-events: none;
+}
+
+.vuelo-clon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Rebote del contador al aterrizar el clon. */
+.contador-rebote {
+  animation: contador-rebote var(--mov-rebote) var(--mov-rebote-ease);
+}
+
+@keyframes contador-rebote {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ============ AVISOS ============ */
+
+/* Entrada del aviso: baja desde arriba con la escala suave del sistema. */
+.aviso-entra {
+  animation: aviso-entra var(--mov-escala) var(--mov-escala-ease) both;
+}
+
+@keyframes aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============ MODAL DE VISTA RÁPIDA ============ */
+
+/*
+  Capa de la ruta interceptada /catalogo/[slug] (ver app/@modal y
+  components/producto/ModalProducto.tsx).
+
+  Las animaciones van acá y no en framer-motion porque son solo de entrada:
+  cerrar es una navegación real (router.back()), el nodo se desmonta en el
+  acto y no hay ventana para animar la salida. En CSS, además,
+  prefers-reduced-motion se resuelve declarativamente, sin JS que pueda
+  diferir entre el render del servidor y el del cliente.
+*/
+
+.modal-fondo {
+  background: rgba(0, 0, 0, 0.55);
+  animation: modal-fundido var(--mov-velo) ease-out both;
+}
+
+/* Sobre un fondo ya oscuro, un velo al 55% casi no se percibe: en Lado B
+   hace falta más negro para que se lea que hay una capa por encima. */
+[data-theme="b"] .modal-fondo {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+@keyframes modal-fundido {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+  Mobile: hoja que sube desde el borde inferior.
+
+  La hoja NO usa la escala suave. Una hoja a todo el ancho que arranca en
+  scale(.88) se ve como si la pantalla se hubiera roto: el gesto de "sube
+  desde abajo" ya es la entrada, y sumarle escala la pelea. La escala suave
+  queda para lo que aparece centrado, que es donde se lee como que algo se
+  acerca.
+*/
+.modal-panel {
+  animation: hoja-sube var(--mov-hoja) var(--mov-hoja-ease) both;
+}
+
+/* Desktop: panel centrado, con la escala suave del sistema. */
+@media (min-width: 640px) {
+  .modal-panel {
+    animation: escala-suave var(--mov-escala) var(--mov-escala-ease) both;
+  }
+}
+
+/* ============ ENTRADAS COMPARTIDAS ============ */
+
+/*
+  La escala suave: la entrada común de todo lo que aparece centrado sobre el
+  resto de la interfaz —modal de vista rápida, diálogo de cambio de categoría
+  del comparador, avisos. Que compartan curva y duración es lo que hace que
+  se lean como el mismo sistema y no como cuatro cosas distintas.
+*/
+@keyframes escala-suave {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.escala-suave {
+  animation: escala-suave var(--mov-escala) var(--mov-escala-ease) both;
+}
+
+@keyframes hoja-sube {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/*
+  Movimiento reducido: nada se anima, pero todo queda en su estado final.
+  Nunca en el inicial — un panel con opacity 0 "sin animar" es un panel
+  invisible, y eso sería esconder información detrás de una animación.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .modal-fondo,
+  .modal-panel,
+  .escala-suave,
+  .aviso-entra,
+  .contador-rebote {
+    animation: none;
+  }
+}
+
+/* ============ MARQUESINA ============ */
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* ============ VINILO (selector de tema) ============ */
+
+/*
+  Dos capas de rotación independientes:
+  - .vinyl-loop: giro continuo en hover/foco (play-state, no monta/desmonta)
+  - .vinyl-once: una vuelta de 360° al hacer clic
+  Separarlas evita que el clic pise la animación de hover.
+*/
+.vinyl-loop {
+  display: block;
+  animation: vinyl-rotate 5.5s linear infinite;
+  animation-play-state: paused;
+}
+
+/*
+  Área táctil mínima de 44px sin agrandar el disco.
+
+  En el header el vinilo mide 34px, que se ve bien pero es un objetivo chico
+  para el dedo. El pseudo-elemento centrado extiende la zona clickeable a
+  44×44 sin tocar el dibujo. En el menú mobile, donde el vinilo mide 76px, el
+  pseudo queda más chico que el botón y no cambia nada.
+*/
+.vinyl-btn {
+  position: relative;
+}
+
+.vinyl-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.vinyl-btn:hover .vinyl-loop,
+.vinyl-btn:focus-visible .vinyl-loop {
+  animation-play-state: running;
+}
+
+.vinyl-once {
+  display: block;
+}
+
+.vinyl-once.is-spinning {
+  animation: vinyl-rotate 780ms cubic-bezier(0.28, 0, 0.16, 1);
+}
+
+@keyframes vinyl-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Crossfade del ícono: muestra el estado ACTUAL (sol en A, luna en B).
+   El que entra llega girando y escalando desde 0.4. */
+.vinyl-icon {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  transition:
+    opacity 380ms ease,
+    transform 380ms ease;
+}
+
+[data-theme="a"] .vinyl-icon-sun {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+[data-theme="a"] .vinyl-icon-moon {
+  opacity: 0;
+  transform: scale(0.4) rotate(70deg);
+}
+[data-theme="b"] .vinyl-icon-sun {
+  opacity: 0;
+  transform: scale(0.4) rotate(-70deg);
+}
+[data-theme="b"] .vinyl-icon-moon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-loop,
+  .vinyl-once.is-spinning {
+    animation: none;
+  }
+  /* El ícono solo hace fade, sin girar ni escalar */
+  .vinyl-icon {
+    transition: opacity 380ms ease;
+    transform: none !important;
+  }
+}

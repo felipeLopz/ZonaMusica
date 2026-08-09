@@ -1,0 +1,50 @@
+# Dependencias
+node_modules/
+
+# Build de Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Variables de entorno
+.env*
+!.env.example
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+*.swp
+
+# Vercel
+.vercel
+
+# Herramientas locales de desarrollo (no son parte del proyecto)
+.claude/
+
+# Temporales de las auditorías y del procesamiento de imágenes
+scratch-*
+scratch-originales/
+*.bak
+*.orig
+*.log
+
+# ---------------------------------------------------------------
+# DOCUMENTOS INTERNOS DE TRABAJO — NO son parte del entregable.
+#
+# No se publican por dos motivos distintos:
+#
+#  · NOTAS.md deja registro de decisiones tomadas sin instrucción, de que
+#    parte del texto del sitio se escribió sin datos del comercio, y de
+#    errores del proceso. Es la bitácora del trabajo, no documentación del
+#    producto.
+#  · precios-referencia.md son precios relevados de la competencia.
+#  · fotos-referencia.md son URLs de fotos con derechos de terceros, con la
+#    advertencia de que no pueden publicarse.
+#
+# Ninguno de los tres corresponde que los lea el cliente, y los tres siguen
+# existiendo en la carpeta local: esto solo evita que viajen al repositorio.
+# ---------------------------------------------------------------
+NOTAS.md
+precios-referencia.md
+fotos-referencia.md
